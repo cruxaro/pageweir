@@ -1,0 +1,43 @@
+name: Verify release candidate
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  editor:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      GOMAXPROCS: '2'
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Model, Unicode, recovery and bounded large-file verification
+        run: go test -p 2 -count=1 -v ./...
+      - name: Vet
+        run: go vet -p 2 ./...
+      - name: Package smoke and executable digest
+        shell: bash
+        run: |
+          set -eu
+          go build -p 2 -trimpath -buildvcs=false -o "$RUNNER_TEMP/pageweir" .
+          sample="$(mktemp -d "$RUNNER_TEMP/pageweir-example.XXXXXX")"
+          cp examples/station.txt "$sample/station.txt"
+          printf '%s\n' 'end' 'insert "verified\n"' 'save' 'quit' | "$RUNNER_TEMP/pageweir" --buffer-kib 16 "$sample/station.txt"
+          test "$(tail -n 1 "$sample/station.txt")" = verified
+          "$RUNNER_TEMP/pageweir" version
+          shasum -a 256 "$RUNNER_TEMP/pageweir"

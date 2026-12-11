@@ -1,0 +1,2 @@
+06:20  East platform  arrival
+06:35  West platform  departure
