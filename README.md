@@ -4,7 +4,15 @@ Pageweir is a terminal editor for opening and modifying large UTF-8 files. It re
 
 ## Install
 
-Use the matching executable archive from [GitHub Releases](https://github.com/orivstelq/pageweir/releases), or build the source with Go 1.27.5 or later. The release targets are Apple Silicon macOS and x86-64 Linux.
+Use the matching executable archive from [the private v0.1.0 release](https://github.com/cruxaro/pageweir/releases/tag/v0.1.0), or build the source with Go 1.27.5 or later. The release targets are Apple Silicon macOS and x86-64 Linux. Download `SHA256SUMS` with the archive and verify the matching entry from the download directory before extracting.
+
+```sh
+archive=pageweir-0.1.0-darwin-arm64.tar.gz
+grep -F "  $archive" SHA256SUMS | shasum -a 256 -c -
+tar -xzf "$archive"
+```
+
+To build a source checkout, run:
 
 ```sh
 go build -trimpath -buildvcs=false -o pageweir .
